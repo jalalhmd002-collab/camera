@@ -1,8 +1,8 @@
 {
   "id": "./index.html?app=smart-motion-cam-hazem-2026",
-  "name": "كاميرا رصد الحركة الذكية",
-  "short_name": "كاميرا ذكية",
-  "description": "رصد مناطق مخصصة • شريط زمني للنشاط • تنبيهات Telegram",
+  "name": "كاميرا الرصد",
+  "short_name": "كاميرا الرصد",
+  "description": "رصد الحركة وتنبيهات تليجرام",
   "start_url": "./index.html?app=smart-motion-cam-hazem-2026",
   "scope": "./",
   "display": "standalone",

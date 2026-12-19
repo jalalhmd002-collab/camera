@@ -74,10 +74,10 @@
     state.isDragging = false;
     if (state.detectionZone && (state.detectionZone.w < 0.04 || state.detectionZone.h < 0.04)) {
       state.detectionZone = null;
-      zoneScopeLabel.textContent = 'مستوى الحركة الحي (الشاشة كاملة)';
+      zoneScopeLabel.textContent = 'الحركة';
       clearZoneBtn.disabled = true;
     } else if (state.detectionZone) {
-      zoneScopeLabel.textContent = 'مستوى الحركة الحي (داخل المنطقة المحددة)';
+      zoneScopeLabel.textContent = 'منطقة مخصصة';
       clearZoneBtn.disabled = false;
       exitDrawMode();
       state.prevFrame = null;
@@ -90,6 +90,7 @@
     zoneOverlay.classList.toggle('drawing', state.isDrawMode);
     zoneHint.classList.toggle('show', state.isDrawMode);
     drawZoneBtn.classList.toggle('btn-outline-active', state.isDrawMode);
+    if (state.isDrawMode && SmartCam.closeMenu) SmartCam.closeMenu();
     resizeOverlay();
   });
 
@@ -97,7 +98,7 @@
     state.detectionZone = null;
     exitDrawMode();
     clearZoneBtn.disabled = true;
-    zoneScopeLabel.textContent = 'مستوى الحركة الحي (الشاشة كاملة)';
+    zoneScopeLabel.textContent = 'الحركة';
     state.prevFrame = null;
     renderZoneOverlay();
   });

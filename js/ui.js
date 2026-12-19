@@ -1,4 +1,4 @@
-/* العناصر المشتركة، الحالة العامة، التنبيهات، الوضع الداكن، ومعاينة الصور */
+/* العناصر المشتركة، الحالة العامة، القائمة المنسدلة، التنبيهات، الوضع الداكن، والمعاينة */
 window.SmartCam = window.SmartCam || {};
 
 SmartCam.dom = {
@@ -10,6 +10,10 @@ SmartCam.dom = {
   flash: document.getElementById('flash'),
   alertBox: document.getElementById('alertBox'),
   alertText: document.getElementById('alertText'),
+
+  menuToggleBtn: document.getElementById('menuToggleBtn'),
+  menuCloseBtn: document.getElementById('menuCloseBtn'),
+  settingsMenu: document.getElementById('settingsMenu'),
 
   statusBadge: document.getElementById('statusBadge'),
   statusText: document.getElementById('statusText'),
@@ -47,8 +51,6 @@ SmartCam.dom = {
   tgTestBtn: document.getElementById('tgTestBtn'),
   tgSaveHint: document.getElementById('tgSaveHint'),
 
-  timelineWrap: document.getElementById('timelineWrap'),
-  timelineSummary: document.getElementById('timelineSummary'),
   gallery: document.getElementById('gallery'),
   countText: document.getElementById('countText'),
 
@@ -67,8 +69,6 @@ SmartCam.state = {
   prevFrame: null,
   lastCaptureTime: 0,
   shotsCount: 0,
-  totalMotionEvents: 0,
-  minuteBuckets: {},
   isDrawMode: false,
   isDragging: false,
   dragStart: null,
@@ -76,12 +76,50 @@ SmartCam.state = {
   facingMode: 'environment' // 'environment' (خلفية) أو 'user' (أمامية)
 };
 
+// التحكم بالقائمة المنسدلة (تخرج من أيقونة الكاميرا)
+function setMenuOpen(open) {
+  const { settingsMenu, menuToggleBtn } = SmartCam.dom;
+  if (!settingsMenu || !menuToggleBtn) return;
+  settingsMenu.classList.toggle('open', open);
+  menuToggleBtn.setAttribute('aria-expanded', String(open));
+  settingsMenu.setAttribute('aria-hidden', String(!open));
+}
+
+SmartCam.closeMenu = () => setMenuOpen(false);
+
+if (SmartCam.dom.menuToggleBtn) {
+  SmartCam.dom.menuToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = SmartCam.dom.settingsMenu.classList.contains('open');
+    setMenuOpen(!isOpen);
+  });
+}
+
+if (SmartCam.dom.menuCloseBtn) {
+  SmartCam.dom.menuCloseBtn.addEventListener('click', () => setMenuOpen(false));
+}
+
+document.addEventListener('click', (e) => {
+  const { settingsMenu, menuToggleBtn } = SmartCam.dom;
+  if (!settingsMenu || !settingsMenu.classList.contains('open')) return;
+  if (!settingsMenu.contains(e.target) && !menuToggleBtn.contains(e.target)) {
+    setMenuOpen(false);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    setMenuOpen(false);
+    SmartCam.dom.modalBackdrop.classList.remove('open');
+  }
+});
+
 SmartCam.showAlert = function showAlert(msg, type = 'error') {
   const { alertText, alertBox } = SmartCam.dom;
   alertText.textContent = msg;
   alertBox.className = `alert-box show ${type === 'success' ? 'alert-success' : 'alert-error'}`;
   if (type === 'success') {
-    setTimeout(() => alertBox.classList.remove('show'), 3500);
+    setTimeout(() => alertBox.classList.remove('show'), 3000);
   }
 };
 
@@ -122,7 +160,7 @@ SmartCam.dom.themeToggle.addEventListener('click', () => {
 SmartCam.dom.modalClose.addEventListener('click', () => {
   SmartCam.dom.modalBackdrop.classList.remove('open');
 });
-SmartCam.dom.modalBackdrop.addEventListener('click', e => {
+SmartCam.dom.modalBackdrop.addEventListener('click', (e) => {
   if (e.target === SmartCam.dom.modalBackdrop) {
     SmartCam.dom.modalBackdrop.classList.remove('open');
   }

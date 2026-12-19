@@ -12,7 +12,7 @@
     const isFront = state.facingMode === 'user';
     video.classList.toggle('is-mirrored', isFront);
     if (switchCamText) {
-      switchCamText.textContent = isFront ? 'الكاميرا الخلفية' : 'الكاميرا الأمامية';
+      switchCamText.textContent = isFront ? 'خلفية' : 'أمامية';
     }
   }
   applyMirrorUI();
@@ -77,14 +77,14 @@
 
     if (percent >= threshold) {
       meterFill.style.background = '#DC2626';
-      SmartCam.setStatus('motion', 'تم رصد حركة!');
+      SmartCam.setStatus('motion', 'حركة!');
       if (autoCaptureToggle.checked && (now - state.lastCaptureTime) >= cooldownMs) {
         state.lastCaptureTime = now;
         SmartCam.takeSnapshot(`حركة ${percent}%`, true);
       }
     } else {
       meterFill.style.background = '#2563EB';
-      SmartCam.setStatus('active', 'الكاميرا تعمل — بانتظار الحركة');
+      SmartCam.setStatus('active', 'تعمل');
     }
   }
 
@@ -144,12 +144,12 @@
       drawZoneBtn.disabled = false;
       state.prevFrame = null;
       SmartCam.resizeOverlay();
-      SmartCam.setStatus('active', 'الكاميرا تعمل — بانتظار الحركة');
+      SmartCam.setStatus('active', 'تعمل');
       if (state.loopTimer) clearInterval(state.loopTimer);
       state.loopTimer = setInterval(analyzeFrame, 150);
     } catch (err) {
-      SmartCam.showAlert('تعذر الوصول إلى الكاميرا. تأكد من توصيل الكاميرا ومنح الإذن للمتصفح.');
-      SmartCam.setStatus('', 'الكاميرا متوقفة');
+      SmartCam.showAlert('تعذر الوصول للكاميرا');
+      SmartCam.setStatus('', 'متوقفة');
     }
   }
 
@@ -167,7 +167,7 @@
     state.prevFrame = null;
     meterFill.style.width = '0%';
     motionValue.textContent = '0%';
-    SmartCam.setStatus('', 'الكاميرا متوقفة');
+    SmartCam.setStatus('', 'متوقفة');
   }
 
   startBtn.addEventListener('click', () => startCamera(state.facingMode));
@@ -183,10 +183,7 @@
       } else {
         state.facingMode = nextMode;
         applyMirrorUI();
-        SmartCam.showAlert(
-          nextMode === 'user' ? 'تم اختيار الكاميرا الأمامية.' : 'تم اختيار الكاميرا الخلفية.',
-          'success'
-        );
+        SmartCam.showAlert(nextMode === 'user' ? 'أمامية' : 'خلفية', 'success');
       }
     });
   }
