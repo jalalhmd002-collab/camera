@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>كاميرا رصد الحركة الذكية</title>
+
+  <!-- أيقونات التطبيق لجميع المتصفحات والأجهزة -->
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="كاميرا ذكية" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- الخط والتنسيقات -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- إشعار توفر تحديث جديد للبرنامج -->
+    <div id="updateBanner" class="update-banner" role="status" aria-live="polite">
+      <div class="update-banner-text">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+        <span>يتوفر تحديث جديد للبرنامج</span>
+      </div>
+      <div class="update-banner-actions">
+        <button id="updateNowBtn" class="btn-primary" type="button">تحديث الآن</button>
+        <button id="updateDismissBtn" class="btn-secondary" type="button">لاحقاً</button>
+      </div>
+    </div>
+
+    <!-- الترويسة -->
+    <div class="card">
+      <header>
+        <div class="title-group">
+          <div class="app-icon">
+            <img src="assets/icons/icon-192x192.png" alt="أيقونة كاميرا رصد الحركة الذكية" />
+          </div>
+          <div>
+            <h1>كاميرا رصد الحركة الذكية</h1>
+            <div class="subtitle">رصد مناطق مخصصة • شريط زمني للنشاط • تنبيهات Telegram</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div id="statusBadge" class="status-badge">
+            <span class="dot"></span>
+            <span id="statusText">الكاميرا متوقفة</span>
+          </div>
+
+          <button id="installBtn" class="btn-primary install-btn" type="button" style="display:none;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            تثبيت التطبيق
+          </button>
+
+          <button id="themeToggle" class="theme-btn" type="button">
+            <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span id="themeText">الوضع الداكن</span>
+          </button>
+        </div>
+      </header>
+    </div>
+
+    <!-- القسم الرئيسي -->
+    <div class="layout">
+      <!-- الكاميرا ومناطق الكشف -->
+      <div class="card">
+        <div class="video-wrap" id="videoWrap">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="zoneOverlay"></canvas>
+          <div id="zoneHint" class="zone-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="4 4"/></svg>
+            اسحب بالماوس لرسم منطقة المراقبة
+          </div>
+          <div id="placeholder" class="video-placeholder">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m22 8-6 4 6 4V8Z"/>
+              <rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>
+            </svg>
+            <span>اضغط "تشغيل الكاميرا" للبدء بمراقبة الحركة</span>
+          </div>
+          <div id="flash" class="flash"></div>
+        </div>
+
+        <!-- أزرار منطقة الكشف المخصصة -->
+        <div class="zone-toolbar">
+          <button id="drawZoneBtn" class="btn-secondary" type="button" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="4 2"/>
+            </svg>
+            رسم منطقة المراقبة
+          </button>
+          <button id="clearZoneBtn" class="btn-secondary" type="button" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            </svg>
+            مسح المنطقة (شاشة كاملة)
+          </button>
+        </div>
+
+        <!-- مؤشر مستوى الحركة الحي -->
+        <div class="meter-wrap">
+          <div class="meter-label">
+            <span id="zoneScopeLabel">مستوى الحركة الحي (الشاشة كاملة)</span>
+            <span style="display:flex; gap:10px; align-items:center;">
+              <span id="thresholdReadout">الحد: 12%</span>
+              <span id="motionValue" class="value-pill">0%</span>
+            </span>
+          </div>
+          <div class="meter-bar">
+            <div id="meterFill" class="meter-fill"></div>
+            <div id="thresholdMarker" class="threshold-marker"></div>
+          </div>
+        </div>
+
+        <div id="alertBox" class="alert-box alert-error" role="alert">
+          <span id="alertText"></span>
+        </div>
+      </div>
+
+      <!-- لوحة التحكم -->
+      <div class="card controls">
+        <div class="btn-row">
+          <button id="startBtn" class="btn-primary" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            تشغيل الكاميرا
+          </button>
+          <button id="stopBtn" class="btn-danger" type="button" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="6" width="12" height="12" rx="2"/>
+            </svg>
+            إيقاف
+          </button>
+        </div>
+
+        <div class="btn-row">
+          <button id="switchCamBtn" class="btn-secondary" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 7h-3l-2-2H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/>
+              <path d="M12 10v6"/>
+              <path d="m9 13 3-3 3 3"/>
+            </svg>
+            <span id="switchCamText">الكاميرا الأمامية</span>
+          </button>
+
+          <button id="manualBtn" class="btn-secondary" type="button" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+              <circle cx="12" cy="13" r="3"/>
+            </svg>
+            التقاط يدوي
+          </button>
+        </div>
+
+        <div class="control-group">
+          <label for="thresholdRange">
+            <span>حساسية الكشف (الأقل = أكثر حساسية)</span>
+            <span id="thresholdVal" class="value-pill">12%</span>
+          </label>
+          <input id="thresholdRange" type="range" min="2" max="40" value="12" />
+        </div>
+
+        <div class="control-group">
+          <label for="cooldownRange">
+            <span>الفاصل الزمني بين الصور (Cooldown)</span>
+            <span id="cooldownVal" class="value-pill">3s</span>
+          </label>
+          <input id="cooldownRange" type="range" min="1" max="15" value="3" />
+        </div>
+
+        <label class="toggle-row">
+          <span class="toggle-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            الالتقاط التلقائي عند الحركة
+          </span>
+          <input id="autoCaptureToggle" type="checkbox" checked />
+        </label>
+
+        <label class="toggle-row">
+          <span class="toggle-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            التنزيل التلقائي للصور على الجهاز
+          </span>
+          <input id="autoDownloadToggle" type="checkbox" />
+        </label>
+
+        <!-- إعدادات تليجرام القابلة للطي -->
+        <details class="telegram-box">
+          <summary>
+            <span class="summary-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+              إعدادات تليجرام (إشعار فوري)
+            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="telegram-content">
+            <div class="field">
+              <label for="tgToken">Bot Token</label>
+              <input id="tgToken" type="password" placeholder="123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11" />
+            </div>
+            <div class="field">
+              <label for="tgChatId">Chat ID</label>
+              <input id="tgChatId" type="text" placeholder="123456789" />
+            </div>
+            <label class="toggle-row" style="background: var(--card);">
+              <span class="toggle-label">تفعيل الإرسال التلقائي</span>
+              <input id="tgAutoToggle" type="checkbox" />
+            </label>
+            <button id="tgTestBtn" class="btn-secondary" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              اختبار الاتصال بـ Telegram
+            </button>
+            <div id="tgSaveHint" class="subtitle" style="text-align:center; display:none;"></div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- الشريط الزمني للنشاط (Activity Heatmap / Timeline) -->
+    <div class="card">
+      <div class="section-header">
+        <h2>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          الشريط الزمني للنشاط (آخر 12 دقيقة)
+        </h2>
+        <span class="subtitle" id="timelineSummary">إجمالي الحركات المرصودة: 0</span>
+      </div>
+      <div id="timelineWrap" class="timeline-wrap"></div>
+    </div>
+
+    <!-- معرض الصور الملتقطة -->
+    <div class="card">
+      <div class="section-header">
+        <h2>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+            <circle cx="9" cy="9" r="2"/>
+            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+          </svg>
+          معرض الصور الملتقطة (<span id="countText">0</span>)
+        </h2>
+        <button id="clearBtn" class="btn-secondary" type="button" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          </svg>
+          مسح الكل
+        </button>
+      </div>
+      <div id="gallery" class="gallery-grid">
+        <div class="empty">لا توجد صور ملتقطة حتى الآن. عند رصد حركة ستظهر الصور هنا مع الوقت الدقيق ونسبة الحركة.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة الصورة -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="modalTitle">معاينة اللقطة</span>
+        <button id="modalClose" class="btn-secondary" type="button" style="width:38px; height:38px; padding:0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <img id="modalImg" src="" alt="معاينة الصورة" />
+      </div>
+    </div>
+  </div>
+
+  <!-- لوحات مخفية للتحليل والالتقاط -->
+  <canvas id="motionCanvas" width="160" height="90" style="display:none;"></canvas>
+  <canvas id="captureCanvas" style="display:none;"></canvas>
+
+  <!-- وحدات JavaScript المرتبة (تعمل محلياً وعلى GitHub Pages دون أخطاء CORS) -->
+  <script src="js/ui.js" defer></script>
+  <script src="js/zone.js" defer></script>
+  <script src="js/telegram.js" defer></script>
+  <script src="js/gallery.js" defer></script>
+  <script src="js/camera.js" defer></script>
+  <script src="js/pwa.js" defer></script>
+</body>
+</html>
