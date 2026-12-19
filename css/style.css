@@ -197,7 +197,8 @@
     }
 
     .btn-primary {
-      background: transparent;
+      background: var(--primary);
+      color: #FFFFFF;
     }
     .btn-primary:hover:not(:disabled) {
       background: var(--primary-hover);

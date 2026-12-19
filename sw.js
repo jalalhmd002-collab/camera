@@ -1,6 +1,6 @@
 /* Service Worker — كاميرا رصد الحركة الذكية (معرّف مستقل + نظام التحديث التلقائي) */
 const APP_ID = 'smart-motion-cam-hazem-2026';
-const APP_VERSION = 'v1.0.1';
+const APP_VERSION = 'v1.0.2';
 const CACHE_NAME = `${APP_ID}-${APP_VERSION}`;
 
 const ASSETS_TO_CACHE = [
@@ -8,7 +8,7 @@ const ASSETS_TO_CACHE = [
   './index.html',
   './manifest.json',
   './favicon.ico',
-  './css/style.css',
+  './css/style.css?v=1.0.2',
   './js/ui.js',
   './js/zone.js',
   './js/telegram.js',
