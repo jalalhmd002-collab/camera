@@ -17,6 +17,9 @@ SmartCam.dom = {
 
   statusBadge: document.getElementById('statusBadge'),
   statusText: document.getElementById('statusText'),
+  blackScreenToggle: document.getElementById('blackScreenToggle'),
+  blackScreenOverlay: document.getElementById('blackScreenOverlay'),
+  blackHint: document.getElementById('blackHint'),
   meterFill: document.getElementById('meterFill'),
   motionValue: document.getElementById('motionValue'),
   thresholdMarker: document.getElementById('thresholdMarker'),
@@ -113,6 +116,85 @@ document.addEventListener('keydown', (e) => {
     SmartCam.dom.modalBackdrop.classList.remove('open');
   }
 });
+
+// منع إطفاء الشاشة تلقائياً (Wake Lock) + وضع الشاشة السوداء
+(function () {
+  let wakeLock = null;
+  let hintTimer = null;
+  let lastTapTime = 0;
+
+  async function requestWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    try {
+      if (wakeLock) return;
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => {
+        wakeLock = null;
+      });
+    } catch (err) {
+      // قد يرفض المتصفح إذا كانت البطارية منخفضة أو الصفحة غير مرئية
+    }
+  }
+
+  async function releaseWakeLock() {
+    if (!wakeLock) return;
+    try {
+      await wakeLock.release();
+    } catch (err) {
+      // تجاهل خطأ التحرير
+    }
+    wakeLock = null;
+  }
+
+  SmartCam.requestWakeLock = requestWakeLock;
+  SmartCam.releaseWakeLock = releaseWakeLock;
+
+  document.addEventListener('visibilitychange', () => {
+    const isBlack = SmartCam.dom.blackScreenToggle && SmartCam.dom.blackScreenToggle.checked;
+    if (document.visibilityState === 'visible' && (SmartCam.state.stream || isBlack)) {
+      requestWakeLock();
+    }
+  });
+
+  const { blackScreenToggle, blackScreenOverlay, blackHint } = SmartCam.dom;
+  if (!blackScreenToggle || !blackScreenOverlay) return;
+
+  function showHintBriefly() {
+    if (!blackHint) return;
+    blackHint.classList.add('show');
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => blackHint.classList.remove('show'), 2200);
+  }
+
+  function setBlackScreen(active) {
+    blackScreenToggle.checked = active;
+    blackScreenOverlay.classList.toggle('open', active);
+    blackScreenOverlay.setAttribute('aria-hidden', String(!active));
+    if (active) {
+      requestWakeLock();
+      showHintBriefly();
+    } else if (!SmartCam.state.stream) {
+      releaseWakeLock();
+    }
+  }
+
+  blackScreenToggle.addEventListener('change', () => {
+    setBlackScreen(blackScreenToggle.checked);
+  });
+
+  // ضغطتين (Mouse أو Touch) للخروج من الشاشة السوداء، وضغطة واحدة لإظهار التلميح
+  blackScreenOverlay.addEventListener('dblclick', () => setBlackScreen(false));
+  blackScreenOverlay.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTapTime < 320) {
+      e.preventDefault();
+      setBlackScreen(false);
+    } else {
+      showHintBriefly();
+    }
+    lastTapTime = now;
+  });
+})();
 
 SmartCam.showAlert = function showAlert(msg, type = 'error') {
   const { alertText, alertBox } = SmartCam.dom;

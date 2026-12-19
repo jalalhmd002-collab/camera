@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=1.0.3" />
+  <link rel="stylesheet" href="css/style.css?v=1.0.4" />
 </head>
 <body>
   <div class="container">
@@ -144,6 +144,12 @@
             <span id="statusText">متوقفة</span>
           </div>
 
+          <!-- مفتاح سحب صغير للشاشة السوداء -->
+          <label class="pill-switch" title="شاشة سوداء" aria-label="شاشة سوداء">
+            <input id="blackScreenToggle" type="checkbox" />
+            <span class="pill-slider"></span>
+          </label>
+
           <button id="installBtn" class="btn-primary install-btn" type="button" style="display:none;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -263,16 +269,21 @@
     </div>
   </div>
 
+  <!-- طبقة الشاشة السوداء لتوفير البطارية -->
+  <div id="blackScreenOverlay" class="black-overlay" aria-hidden="true">
+    <span id="blackHint" class="black-hint">اضغط مرتين للعودة</span>
+  </div>
+
   <!-- لوحات مخفية للتحليل والالتقاط -->
   <canvas id="motionCanvas" width="160" height="90" style="display:none;"></canvas>
   <canvas id="captureCanvas" style="display:none;"></canvas>
 
   <!-- وحدات JavaScript -->
-  <script src="js/ui.js?v=1.0.3" defer></script>
-  <script src="js/zone.js?v=1.0.3" defer></script>
-  <script src="js/telegram.js?v=1.0.3" defer></script>
-  <script src="js/gallery.js?v=1.0.3" defer></script>
-  <script src="js/camera.js?v=1.0.3" defer></script>
-  <script src="js/pwa.js?v=1.0.3" defer></script>
+  <script src="js/ui.js?v=1.0.4" defer></script>
+  <script src="js/zone.js?v=1.0.4" defer></script>
+  <script src="js/telegram.js?v=1.0.4" defer></script>
+  <script src="js/gallery.js?v=1.0.4" defer></script>
+  <script src="js/camera.js?v=1.0.4" defer></script>
+  <script src="js/pwa.js?v=1.0.4" defer></script>
 </body>
 </html>

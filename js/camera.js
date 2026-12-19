@@ -145,11 +145,15 @@
       state.prevFrame = null;
       SmartCam.resizeOverlay();
       SmartCam.setStatus('active', 'تعمل');
+      if (SmartCam.requestWakeLock) SmartCam.requestWakeLock();
       if (state.loopTimer) clearInterval(state.loopTimer);
       state.loopTimer = setInterval(analyzeFrame, 150);
     } catch (err) {
       SmartCam.showAlert('تعذر الوصول للكاميرا');
       SmartCam.setStatus('', 'متوقفة');
+    if (SmartCam.releaseWakeLock && !(SmartCam.dom.blackScreenToggle && SmartCam.dom.blackScreenToggle.checked)) {
+      SmartCam.releaseWakeLock();
+    }
     }
   }
 
@@ -168,6 +172,9 @@
     meterFill.style.width = '0%';
     motionValue.textContent = '0%';
     SmartCam.setStatus('', 'متوقفة');
+    if (SmartCam.releaseWakeLock && !(SmartCam.dom.blackScreenToggle && SmartCam.dom.blackScreenToggle.checked)) {
+      SmartCam.releaseWakeLock();
+    }
   }
 
   startBtn.addEventListener('click', () => startCamera(state.facingMode));

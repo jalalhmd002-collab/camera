@@ -1,6 +1,6 @@
 /* Service Worker — كاميرا رصد الحركة الذكية (معرّف مستقل + نظام التحديث التلقائي) */
 const APP_ID = 'smart-motion-cam-hazem-2026';
-const APP_VERSION = 'v1.0.3';
+const APP_VERSION = 'v1.0.4';
 const CACHE_NAME = `${APP_ID}-${APP_VERSION}`;
 
 const ASSETS_TO_CACHE = [
@@ -8,13 +8,13 @@ const ASSETS_TO_CACHE = [
   './index.html',
   './manifest.json',
   './favicon.ico',
-  './css/style.css?v=1.0.3',
-  './js/ui.js?v=1.0.3',
-  './js/zone.js?v=1.0.3',
-  './js/telegram.js?v=1.0.3',
-  './js/gallery.js?v=1.0.3',
-  './js/camera.js?v=1.0.3',
-  './js/pwa.js?v=1.0.3',
+  './css/style.css?v=1.0.4',
+  './js/ui.js?v=1.0.4',
+  './js/zone.js?v=1.0.4',
+  './js/telegram.js?v=1.0.4',
+  './js/gallery.js?v=1.0.4',
+  './js/camera.js?v=1.0.4',
+  './js/pwa.js?v=1.0.4',
   './assets/icons/favicon-16x16.png',
   './assets/icons/favicon-32x32.png',
   './assets/icons/apple-touch-icon.png',
